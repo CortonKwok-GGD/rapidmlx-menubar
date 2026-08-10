@@ -21,7 +21,56 @@ Compiles, deploys to `~/venv/rapidmlx-ctl/` (isolated from the repo), installs t
 
 ## Runtime config
 
-Edit `~/venv/rapidmlx-ctl/server-config.plist` → `ProgramArguments` for model/port/VRAM/cache flags. No recompile needed.
+The server's startup arguments live in `~/venv/rapidmlx-ctl/server-config.plist`
+— the same shape as a classic launchd plist's `ProgramArguments`, but read
+by the menu bar at start time, so **no recompile and no launchd reload**.
+Change model, port, VRAM, cache flags, then click ⏏️ and ▶️ (or restart the
+bar) to apply.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>ProgramArguments</key>
+    <array>
+        <!-- executable + args: the exact `rapid-mlx serve ...` line you'd run by hand -->
+        <string>/Users/<you>/venv/rapidmlx/bin/rapid-mlx</string>
+        <string>serve</string>
+        <string>/Users/<you>/.cache/mlx/models/mlx-community/your-model</string>
+        <string>--host</string>
+        <string>0.0.0.0</string>
+        <string>--port</string>
+        <string>8080</string>
+        <string>--gpu-memory-utilization</string>
+        <string>0.82</string>
+        <string>--enable-prefix-cache</string>
+        <string>--prefix-cache-size</string>
+        <string>256</string>
+        <!-- add any other rapid-mlx serve flags you use -->
+    </array>
+    <key>StandardOutPath</key>
+    <string>/Users/<you>/venv/rapidmlx/logs/rapidmlx-out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/<you>/venv/rapidmlx/logs/rapidmlx-err.log</string>
+</dict>
+</plist>
+```
+
+`install.sh` deploys a template with `__HOME__` placeholders and expands
+them to your home directory on first install — edit the deployed file at
+`~/venv/rapidmlx-ctl/server-config.plist` afterwards.
+
+Common flags you'll likely tweak:
+
+| Flag | Example | Why |
+|---|---|---|
+| `--port` | `8080` | server endpoint (must match `MetricsURL` in membar if used) |
+| `--gpu-memory-utilization` | `0.82` | how much of Metal memory the engine may use |
+| `--prefix-cache-size` | `256` | max prefix-cache entries — the pool ⏸️ releases from |
+| `--max-tokens` | `9000` | max output tokens |
+| `--max-num-seqs` | `2` | concurrent sequences — lower = less memory pressure on a 16 GB mini |
+| `--cache-memory-mb` | `1200` | prefix-cache memory budget in MB |
 
 ## Cache release
 
