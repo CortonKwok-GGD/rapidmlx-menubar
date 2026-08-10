@@ -2,6 +2,12 @@
 
 > Menu bar control & monitoring for [Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) on Apple Silicon.
 
+Made for **personal Mac mini setups** — one machine that does inference
+*and* your daily desktop work. When the same 16 GB RAM runs the model,
+the browser and the editor, you want one-click server control and a clear
+view of memory pressure, not a fleet-management dashboard. (If you run a
+dedicated 24/7 inference box, you probably don't need this.)
+
 Two tiny native Swift menu bar apps — no Xcode project, no Electron, no Python. Compiled with `swiftc` only. Install together for a complete Rapid-MLX desk setup, or use each independently.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -47,7 +53,7 @@ launchd (com.rapidmlx.menubar)
 ### Install (one command)
 
 ```bash
-git clone https://github.com/<you>/rapidmlx-menubar.git
+git clone https://github.com/CortonKwok-GGD/rapidmlx-menubar.git
 cd rapidmlx-menubar/rapidmlx-ctl
 bash install.sh      # compiles, deploys runtime to ~/venv/rapidmlx-ctl/, installs LaunchAgent
 ```
