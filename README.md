@@ -60,7 +60,7 @@ bash install.sh      # compiles, deploys runtime to ~/venv/rapidmlx-ctl/, instal
 
 ### Runtime config — no hardcoded paths
 
-All server args live in `~/venv/rapidmlx-ctl/server-config.plist` (parallel to your Rapid-MLX venv — dev repo and runtime stay isolated). Change model, port, VRAM, prefix-cache size without recompiling:
+All server args live in `~/venv/rapidmlx-ctl/server-config.plist` (parallel to your Rapid-MLX venv — dev repo and runtime stay isolated). It's the same shape as a launchd plist's `ProgramArguments`, read at start time — **no recompile, no launchd reload**. Change model, port, VRAM, prefix-cache size, then click ⏏️ and ▶️ to apply:
 
 ```xml
 <key>ProgramArguments</key>
@@ -72,7 +72,13 @@ All server args live in `~/venv/rapidmlx-ctl/server-config.plist` (parallel to y
     <string>8080</string>
     <!-- ... any rapid-mlx serve flag ... -->
 </array>
+<key>StandardOutPath</key>
+<string>/Users/<you>/venv/rapidmlx/logs/rapidmlx-out.log</string>
+<key>StandardErrorPath</key>
+<string>/Users/<you>/venv/rapidmlx/logs/rapidmlx-err.log</string>
 ```
+
+Full example + common flags table: [`rapidmlx-ctl/README.md`](rapidmlx-ctl/#runtime-config).
 
 ### ⏸️ Cache release — smart, not nuclear
 
