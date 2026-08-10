@@ -20,7 +20,7 @@ Two tiny native Swift menu bar apps — no Xcode project, no Electron, no Python
 Running Rapid-MLX by hand means: `launchctl` gymnastics to start/stop, an orphaned process after a crash, prefix cache eating VRAM until the server wedges. This is the fix — a single menu bar point of control that also keeps the server alive.
 
 ```
-RapidMLX： ▶️ ⏸️ ⏏️ 🟢
+RapidMLX: ▶️ ⏸️ ⏏️ 🟢
 ```
 
 | Button | Action |
@@ -80,12 +80,12 @@ All server args live in `~/venv/rapidmlx-ctl/server-config.plist` (parallel to y
 macOS memory reporting hides the interesting part: Metal VRAM (weights + KV cache) is **wired memory that never shows up in any app's RSS**, and the pressure level alone doesn't tell you *what* is eating RAM. membar reads the kernel directly and groups by business logic:
 
 ```
-内存：🟢压力 32% swap0.0G
+Mem: 🟢 32% swap0.0G
 ```
 
 - **Real pressure %** — from `kern.memorystatus_level`, the same source as `memory_pressure` (not the coarse warn/critical bitmask)
-- **Per-business-logic RSS** — `Hermes Gateway`, `Rapid-MLX`, `微信`, `colima容器`, system… parent-process aware, unknown processes get parent hints
-- **GPU inference memory** — `rapid_mlx_metal_active_memory_bytes` from Rapid-MLX `/metrics`, shown as a separate `GPU推理` line (never double-counted with RSS)
+- **Per-business-logic RSS** — `Hermes Gateway`, `Rapid-MLX`, `WeChat`, `colima VM`, system… parent-process aware, unknown processes get parent hints
+- **GPU inference memory** — `rapid_mlx_metal_active_memory_bytes` from Rapid-MLX `/metrics`, shown as a separate `GPU inference` line (never double-counted with RSS)
 - **Swap at a glance** — hidden from the title bar when < 0.5G, full detail in the menu
 
 ### Install

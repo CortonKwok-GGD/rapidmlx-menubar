@@ -3,7 +3,7 @@
 Menu bar **watchdog + control** for your Rapid-MLX server. One LaunchAgent owns the server's whole lifecycle — no server plist needed.
 
 ```
-RapidMLX： ▶️ ⏸️ ⏏️ 🟢
+RapidMLX: ▶️ ⏸️ ⏏️ 🟢
 ```
 
 - **▶️** start — spawns `rapid-mlx serve` with args from runtime config

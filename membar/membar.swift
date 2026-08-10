@@ -1,10 +1,10 @@
-// membar.swift — 菜单栏内存监控:压力+swap+业务聚合
-// 编译: swiftc -O -framework AppKit -o membar membar.swift
-// 运行: ./membar  (建议 LaunchAgent 自启)
+// membar.swift — menu bar memory monitor: pressure + swap + business aggregation
+// build: swiftc -O -framework AppKit -o membar membar.swift
+// run: ./membar  (LaunchAgent recommended)
 import AppKit
 import Darwin
 
-// ---------- runtime 配置 (不硬编码, 与 rapidmlx venv 平行: ~/venv/membar-ctl/) ----------
+// ---------- runtime config (no hardcoded paths, parallel to rapidmlx venv: ~/venv/membar-ctl/) ----------
 let HOME_DIR = NSHomeDirectory()
 let RUNTIME_DIR = "\(HOME_DIR)/venv/membar-ctl"
 let CONFIG_PATH = "\(RUNTIME_DIR)/membar-config.plist"
@@ -18,67 +18,67 @@ func configValue(_ key: String) -> Any? {
     return dict[key]
 }
 
-// ---------- 业务分类规则 ----------
+// ---------- business classification rules ----------
 func classify(_ cmd: String) -> String {
     let rules: [(String, String)] = [
         ("hermes_cli.main gateway", "Hermes Gateway"),
         ("api-key-vault", "API Key Vault"),
         ("rapid-mlx", "Rapid-MLX"),
         ("hermes-vipd", "VIP daemon"),
-        ("colima", "colima容器"),
-        ("limactl", "colima(lima)"),
+        ("colima", "colima VM"),
+        ("limactl", "colima (lima)"),
         ("tincd", "tinc VPN"),
-        ("Hermes.app", "Hermes桌面"),
-        ("nousresearch.hermes", "Hermes桌面"),
-        ("Mos.app", "Mos鼠标"),
-        ("WeChat", "微信"),
-        ("xinWeChat", "微信"),
-        ("wxocr", "微信OCR"),
-        ("wxplayer", "微信播放"),
+        ("Hermes.app", "Hermes Desktop"),
+        ("nousresearch.hermes", "Hermes Desktop"),
+        ("Mos.app", "Mos"),
+        ("WeChat", "WeChat"),
+        ("xinWeChat", "WeChat"),
+        ("wxocr", "WeChat OCR"),
+        ("wxplayer", "WeChat Player"),
         ("firefox", "Firefox"),
-        ("Doubao", "豆包"),
-        ("doubao", "豆包"),
+        ("Doubao", "Doubao"),
+        ("doubao", "Doubao"),
         ("ssh-agent", "SSH agent"),
-        ("watchdogd", "系统看门狗(内核/用户卡死→重启)"),
-        // 系统进程
-        ("/System/", "系统"),
-        ("/usr/libexec/", "系统"),
-        ("/usr/sbin/", "系统"),
-        ("/sbin/", "系统"),
-        ("/usr/bin/", "系统"),
-        ("kernel_task", "系统内核"),
-        ("WindowServer", "系统GUI"),
-        ("Dock", "系统GUI"),
-        ("Finder", "系统GUI"),
-        ("ControlCenter", "系统GUI"),
-        ("NotificationCenter", "系统GUI"),
-        ("SystemUIServer", "系统GUI"),
-        ("launchd", "系统"),
-        ("configd", "系统"),
-        ("mds_stores", "系统Spotlight"),
-        ("backupd", "系统"),
-        ("symptomsd", "系统"),
-        ("rapportd", "系统"),
-        ("hidd", "系统"),
-        ("coreaudiod", "系统音频"),
-        ("loginwindow", "系统GUI"),
+        ("watchdogd", "System watchdog"),
+        // system processes
+        ("/System/", "System"),
+        ("/usr/libexec/", "System"),
+        ("/usr/sbin/", "System"),
+        ("/sbin/", "System"),
+        ("/usr/bin/", "System"),
+        ("kernel_task", "System kernel"),
+        ("WindowServer", "System GUI"),
+        ("Dock", "System GUI"),
+        ("Finder", "System GUI"),
+        ("ControlCenter", "System GUI"),
+        ("NotificationCenter", "System GUI"),
+        ("SystemUIServer", "System GUI"),
+        ("launchd", "System"),
+        ("configd", "System"),
+        ("mds_stores", "System Spotlight"),
+        ("backupd", "System"),
+        ("symptomsd", "System"),
+        ("rapportd", "System"),
+        ("hidd", "System"),
+        ("coreaudiod", "System audio"),
+        ("loginwindow", "System GUI"),
     ]
     for (pattern, label) in rules where cmd.contains(pattern) {
         return label
     }
-    if cmd.contains("python") { return "其他python" }
-    if cmd.contains("bash") { return "其他bash" }
-    return "其他"
+    if cmd.contains("python") { return "Other python" }
+    if cmd.contains("bash") { return "Other bash" }
+    return "Other"
 }
 
-// ---------- 读取压力 + swap ----------
+// ---------- read pressure + swap ----------
 struct MemInfo {
     var usedMB: Double = 0
     var totalMB: Double = 0
     var swapUsedMB: Double = 0
     var swapTotalMB: Double = 0
     var pressure: Int = 0
-    var freePct: Int = -1   // kern.memorystatus_level: 系统内存空闲百分比(0-100), -1=读取失败
+    var freePct: Int = -1   // kern.memorystatus_level: free memory pct (0-100), -1=read failed
 }
 
 func readMemInfo() -> MemInfo {
@@ -126,7 +126,7 @@ func readMemInfo() -> MemInfo {
     return info
 }
 
-// ---------- 读取进程 + 业务聚合 (含父进程归类) ----------
+// ---------- read processes + business aggregation (parent-aware) ----------
 struct ProcEntry {
     let pid: String
     let ppid: String
@@ -155,9 +155,9 @@ func readProcesses() -> [ProcEntry] {
 }
 
 func readMetalInferenceMB() -> Double {
-    // GPU 推理/权重占用: 读 rapid-mlx 的 /metrics: rapid_mlx_metal_active_memory_bytes
-    // Metal 内存(权重+KV cache)不计入进程 RSS, 需要单独取
-    // 数据源当前为 rapid-mlx(8080), 未来可扩展其他推理服务的指标
+    // GPU inference/weights: read rapid-mlx /metrics: rapid_mlx_metal_active_memory_bytes
+    // Metal memory (weights+KV cache) is NOT in process RSS; read separately
+    // source is rapid-mlx (8080); extendable to other inference services
     let url = configValue("MetricsURL") as? String ?? DEFAULT_METRICS_URL
     let task = Process()
     task.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
@@ -182,7 +182,7 @@ func readMetalInferenceMB() -> Double {
 func parentClassified(_ p: ProcEntry, by cmdByPid: [String: String]) -> String? {
     guard let parentCmd = cmdByPid[p.ppid] else { return nil }
     let parentBiz = classify(parentCmd)
-    if parentBiz.hasPrefix("其他") || parentBiz == "其他" { return nil }
+    if parentBiz.hasPrefix("Other") || parentBiz == "Other" { return nil }
     return parentBiz
 }
 
@@ -194,7 +194,7 @@ func readBusiness() -> ([(String, Double, Int)], [(String, Double, String)]) {
     var unknownDetail: [(String, Double, String)] = []
     for p in procs {
         var biz = classify(p.cmd)
-        if biz.hasPrefix("其他") || biz == "其他" {
+        if biz.hasPrefix("Other") || biz == "Other" {
             if let parentBiz = parentClassified(p, by: cmdByPid) {
                 biz = parentBiz
             } else {
@@ -203,32 +203,32 @@ func readBusiness() -> ([(String, Double, Int)], [(String, Double, String)]) {
         }
         if agg[biz] != nil { agg[biz]!.0 += p.rssMB; agg[biz]!.1 += 1 } else { agg[biz] = (p.rssMB, 1) }
     }
-    // GPU 推理/权重占用独立成类(不挂具体业务, 通用)
+    // GPU inference/weights as its own category (generic, not tied to a business)
     let metalMB = readMetalInferenceMB()
-    if metalMB > 0 { agg["GPU推理"] = (metalMB, 1) }
+    if metalMB > 0 { agg["GPU inference"] = (metalMB, 1) }
     let sorted = agg.map { ($0.key, $0.value.0, $0.value.1) }.sorted { $0.1 > $1.1 }
     unknownDetail.sort { $0.1 > $1.1 }
     return (sorted, unknownDetail)
 }
 
-// ---------- 菜单栏 ----------
+// ---------- menu bar ----------
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
 func pressureText(_ level: Int) -> String {
-    // kern.memorystatus_vm_pressure_level 返回 dispatch 位掩码:
-    // 1(normal) / 2(warn) / 4(critical) — 见 XNU kern_memorystatus_notify.c
+    // kern.memorystatus_vm_pressure_level returns a dispatch bitmask:
+    // 1(normal) / 2(warn) / 4(critical) — see XNU kern_memorystatus_notify.c
     switch level { case 2: return "⚠️"; case 4: return "🔴"; default: return "" }
 }
 
-// 压力百分比 = 100 - 系统内存空闲百分比 (与 memory_pressure 命令同源, kern.memorystatus_level)
+// pressure pct = 100 - free pct (same source as memory_pressure: kern.memorystatus_level)
 func pressurePctText(_ freePct: Int) -> String {
     let pct = 100 - freePct
     switch pct {
-    case 85...: return "🔴"      // 红色: 频繁 swap, 系统易卡
-    case 60..<85: return "🟡"    // 黄色: 大量压缩, 准备 swap
-    default: return "🟢"         // 绿色: 内存充足
+    case 85...: return "🔴"      // red: heavy swap, system sluggish
+    case 60..<85: return "🟡"    // yellow: heavy compression, swap imminent
+    default: return "🟢"         // green: plenty of memory
     }
 }
 
@@ -239,21 +239,21 @@ func update() {
     var title: String
     if mem.freePct >= 0 {
         let pct = 100 - mem.freePct
-        title = "内存：\(pressurePctText(mem.freePct))压力 \(pct)%"
+        title = "Mem: \(pressurePctText(mem.freePct)) \(pct)%"
     } else {
-        title = "内存：\(pressureText(mem.pressure))压力"
+        title = "Mem: \(pressureText(mem.pressure))"
     }
     title += swapText
     statusItem.button?.title = title
 
     let menu = NSMenu()
-    menu.addItem(NSMenuItem(title: String(format: "内存: %.1fG / %.1fG (%d%%)", mem.usedMB / 1024, mem.totalMB / 1024, usedPct), action: nil, keyEquivalent: ""))
+    menu.addItem(NSMenuItem(title: String(format: "Memory: %.1fG / %.1fG (%d%%)", mem.usedMB / 1024, mem.totalMB / 1024, usedPct), action: nil, keyEquivalent: ""))
     let pressureName: String
     switch mem.pressure { case 2: pressureName = "warning"; case 4: pressureName = "critical"; default: pressureName = "normal" }
     if mem.freePct >= 0 {
-        menu.addItem(NSMenuItem(title: String(format: "压力: %d%% (%@)", 100 - mem.freePct, pressureName), action: nil, keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: String(format: "Pressure: %d%% (%@)", 100 - mem.freePct, pressureName), action: nil, keyEquivalent: ""))
     } else {
-        menu.addItem(NSMenuItem(title: "压力: \(pressureName)", action: nil, keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Pressure: \(pressureName)", action: nil, keyEquivalent: ""))
     }
     menu.addItem(NSMenuItem(title: String(format: "Swap: %.2fG / %.2fG", mem.swapUsedMB / 1024, mem.swapTotalMB / 1024), action: nil, keyEquivalent: ""))
     menu.addItem(NSMenuItem.separator())
@@ -262,7 +262,7 @@ func update() {
     for (biz, mb, count) in top {
         let padded = biz.padding(toLength: 16, withPad: " ", startingAt: 0)
         let title = "\(padded) \(String(format: "%6.1f", mb)) MB  (\(count))"
-        if biz == "其他" && !unknownDetail.isEmpty {
+        if biz == "Other" && !unknownDetail.isEmpty {
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             let sub = NSMenu()
             let shown = unknownDetail.prefix(12)
@@ -273,7 +273,7 @@ func update() {
                 sub.addItem(NSMenuItem(title: "\(pidPad) \(mbText) MB  \(short)", action: nil, keyEquivalent: ""))
             }
             if unknownDetail.count > 12 {
-                sub.addItem(NSMenuItem(title: "...还有 \(unknownDetail.count - 12) 个", action: nil, keyEquivalent: ""))
+                sub.addItem(NSMenuItem(title: "...and \(unknownDetail.count - 12) more", action: nil, keyEquivalent: ""))
             }
             item.submenu = sub
             menu.addItem(item)
@@ -282,7 +282,7 @@ func update() {
         }
     }
     menu.addItem(NSMenuItem.separator())
-    menu.addItem(NSMenuItem(title: "退出", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     statusItem.menu = menu
 }
 

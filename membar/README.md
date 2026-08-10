@@ -3,14 +3,14 @@
 Menu bar **memory pressure + per-app breakdown** monitor for macOS (Apple Silicon), built for the Rapid-MLX workstation.
 
 ```
-内存：🟢压力 32% swap0.0G
+Mem: 🟢 32% swap0.0G
 ```
 
 ## What it shows
 
 - **Real pressure %** — `kern.memorystatus_level`, same source as `memory_pressure`, rendered with color thresholds (🟢 <60, 🟡 60–85, 🔴 >85)
-- **Per-business RSS aggregation** — groups processes by business logic (`Hermes Gateway`, `Rapid-MLX`, `微信`, `colima容器`, system…) instead of raw process names; unknown processes get parent-process hints
-- **GPU inference memory** — reads `rapid_mlx_metal_active_memory_bytes` from Rapid-MLX `/metrics`, shown as `GPU推理` line. Metal weights never appear in any app RSS — this is the only place you'll see them
+- **Per-business RSS aggregation** — groups processes by business logic (`Hermes Gateway`, `Rapid-MLX`, `WeChat`, `colima VM`, system…) instead of raw process names; unknown processes get parent-process hints
+- **GPU inference memory** — reads `rapid_mlx_metal_active_memory_bytes` from Rapid-MLX `/metrics`, shown as `GPU inference` line. Metal weights never appear in any app RSS — this is the only place you'll see them
 - **Swap** — hidden from title when < 0.5G, detailed in menu
 
 ## Install
