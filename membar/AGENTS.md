@@ -15,13 +15,13 @@ membar/
 ├── membar                  # swiftc 编译产物（不提交二进制？见 Git 纪律）
 ├── membar.log              # launchd 输出日志（membar 自身不写日志）
 ├── AGENTS.md / FEATURES.md / WBS.md / README.md
-└── bg_legend.sh 参考        # 旧版 bash 图例（在 ~/hermes-workspace/，非本项目）
+└── bg_legend.sh 参考        # 旧版 bash 图例（旧版 bash 图例，非本项目）
 ```
 
 ## 编译与运行
 
 ```bash
-cd ~/hermes-workspace/apps/membar
+cd rapidmlx-menubar/membar
 swiftc -O -framework AppKit -o membar membar.swift   # 编译（需 macOS CLT，无需 Xcode）
 ./membar                                              # 手动前台运行（调试用）
 ```
@@ -78,7 +78,7 @@ plist 语义：`RunAtLoad`（登录自启）+ `KeepAlive` 配 `SuccessfulExit=fa
 
 ## Git 纪律（本仓库）
 
-- 仓库根：`~/hermes-workspace/apps/membar/`
+- 仓库根：`rapidmlx-menubar/membar/`
 - **不提交编译产物**：`.gitignore` 含 `membar`（二进制）和 `membar.log`
 - Agent 只 commit 不 push（用户 VS Codium 处理 push）
 - 修改代码 → 更新 WBS.md → commit 同批

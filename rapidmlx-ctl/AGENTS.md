@@ -25,7 +25,7 @@ launchd (com.hermes.rapidmlx-ctl.plist, 崩溃自动重启)
 
 ## 编译与安装
 ```bash
-cd ~/hermes-workspace/apps/rapidmlx-ctl
+cd rapidmlx-menubar/rapidmlx-ctl
 bash install.sh
 # install.sh 做: 编译 + 部署 runtime 配置 + 装 LaunchAgent
 ```
@@ -40,7 +40,7 @@ bash install.sh
 
 ## 服务端依赖
 - 需要 Rapid-MLX patch: scheduler.py 的 `evict_prefix_cache_except_latest(retain:)` + health.py 的 `/v1/cache/retain` 端点
-- 部署: `bash ~/hermes-workspace/Rapid-MLX/ops/deploy_rapidmlx.sh` (pip install + 重启)
+- 部署: `bash <your-rapidmlx-repo>/ops/deploy_rapidmlx.sh` (pip install + 重启)
 
 ## 注意事项
 - 退出看护 (菜单"退出看护") = 同时停 server, 不留孤儿进程
