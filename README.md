@@ -1,54 +1,60 @@
 # rapidmlx-menubar
 
-Menu bar tools for the [Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) local AI engine on Apple Silicon.
+> Menu bar control & monitoring for [Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) on Apple Silicon.
 
-Two lightweight Swift menu bar apps, no Xcode required (compile with `swiftc`). They work great together, but each can be installed independently.
+Two tiny native Swift menu bar apps — no Xcode project, no Electron, no Python. Compiled with `swiftc` only. Install together for a complete Rapid-MLX desk setup, or use each independently.
 
-| Tool | Purpose | Depends on |
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Platform: macOS Apple Silicon](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-blue)
+![Swift: CLT only](https://img.shields.io/badge/Swift-CLT%20only-orange)
+
+| Tool | What it does | Needs Rapid-MLX? |
 |---|---|---|
-| **rapidmlx-ctl** | Watchdog + control for the Rapid-MLX server: start / stop / release prefix cache | Rapid-MLX server |
-| **membar** | Memory pressure monitor with per-app aggregation + GPU inference memory | Optional (reads Rapid-MLX `/metrics` for GPU) |
+| [**rapidmlx-ctl**](rapidmlx-ctl/) | Server **watchdog + one-click control**: start / stop / release prefix cache | Yes |
+| [**membar**](membar/) | **Memory pressure + per-app breakdown** + GPU inference memory | No (reads `/metrics` for GPU when present) |
 
 ---
 
-## rapidmlx-ctl — server watchdog in the menu bar
+## 🛡 rapidmlx-ctl — your server's watchdog
 
-Single point of control for your Rapid-MLX server, replacing a LaunchAgent for the server itself:
-
-```
-launchd (com.rapidmlx.menubar)
-  └─ rapidmlx-ctl menu bar (always running)
-       ├─ spawn → rapid-mlx serve (args from runtime config, PID → ~/venv/rapidmlx-ctl/rapidmlx-server.pid)
-       ├─ watchdog: if server dies while expected running → auto-restart (every 5s)
-       └─ ⏏️ → kill server process
-```
-
-### Menu bar
+Running Rapid-MLX by hand means: `launchctl` gymnastics to start/stop, an orphaned process after a crash, prefix cache eating VRAM until the server wedges. This is the fix — a single menu bar point of control that also keeps the server alive.
 
 ```
 RapidMLX： ▶️ ⏸️ ⏏️ 🟢
 ```
 
-- **▶️** start server (enabled when stopped)
-- **⏸️** release prefix cache — keeps the most recent turn, frees ~90% (falls back to full clear on stock Rapid-MLX)
-- **⏏️** stop server
-- **🟢 / 🟡 / ⚪** info light: ready / loading / stopped — click for status, watchdog switch, force actions, errors
+| Button | Action |
+|---|---|
+| **▶️** | Start the server (spawns `rapid-mlx serve` with your exact args) |
+| **⏸️** | Release prefix cache — keeps the latest turn, frees ~90% VRAM. Falls back to full clear on stock Rapid-MLX |
+| **⏏️** | Stop the server |
+| **🟢 🟡 ⚪** | Status light: ready / loading / stopped. Click for full status, watchdog toggle, force actions, errors |
 
-The bar is itself managed by a LaunchAgent with `KeepAlive` (restart on crash only). When the bar restarts, it re-attaches to a still-running server instead of spawning a duplicate.
+### Watchdog, not a daemon
 
-### Install
+```
+launchd (com.rapidmlx.menubar)
+  └─ rapidmlx-ctl menu bar (crash-restart only)
+       ├─ spawn → rapid-mlx serve (args from runtime config)
+       ├─ every 5s: expected running but dead? → auto-restart
+       └─ ⏏️ → kill server process
+```
+
+- **One LaunchAgent total.** The server itself no longer needs its own plist — the bar owns its lifecycle.
+- **Crash-safe:** if the bar restarts, it re-attaches to a still-running server instead of spawning a duplicate.
+- **Exit = clean stop:** quitting the bar stops the server too — no orphans.
+
+### Install (one command)
 
 ```bash
 git clone https://github.com/<you>/rapidmlx-menubar.git
 cd rapidmlx-menubar/rapidmlx-ctl
-bash install.sh
+bash install.sh      # compiles, deploys runtime to ~/venv/rapidmlx-ctl/, installs LaunchAgent
 ```
-
-`install.sh` does: compile → deploy runtime files to `~/venv/rapidmlx-ctl/` (parallel to your Rapid-MLX venv — dev and runtime stay isolated) → install LaunchAgent.
 
 ### Runtime config — no hardcoded paths
 
-Edit `~/venv/rapidmlx-ctl/server-config.plist` to change model, port, VRAM, prefix cache size, etc. Restart the bar (or stop + start the server) to apply:
+All server args live in `~/venv/rapidmlx-ctl/server-config.plist` (parallel to your Rapid-MLX venv — dev repo and runtime stay isolated). Change model, port, VRAM, prefix-cache size without recompiling:
 
 ```xml
 <key>ProgramArguments</key>
@@ -56,39 +62,40 @@ Edit `~/venv/rapidmlx-ctl/server-config.plist` to change model, port, VRAM, pref
     <string>/Users/<you>/venv/rapidmlx/bin/rapid-mlx</string>
     <string>serve</string>
     <string>/Users/<you>/.cache/mlx/models/mlx-community/your-model</string>
-    ...
+    <string>--port</string>
+    <string>8080</string>
+    <!-- ... any rapid-mlx serve flag ... -->
 </array>
 ```
 
-### Cache release
+### ⏸️ Cache release — smart, not nuclear
 
-- **With patch (recommended):** `POST /v1/cache/retain?keep=1` keeps the latest turn and evicts the rest. Add this to your Rapid-MLX fork:
-  - `vllm_mlx/scheduler.py`: `evict_prefix_cache_except_latest(retain:)`
-  - `vllm_mlx/routes/health.py`: `POST /v1/cache/retain?keep=N` endpoint
-- **Stock Rapid-MLX:** automatically falls back to `POST /v1/cache/clear`.
+- **With the [retain patch](rapidmlx-ctl/#cache-release) (recommended):** `POST /v1/cache/retain?keep=1` evicts all prefix cache *except* the latest turn — most of the VRAM back, conversation context intact.
+- **Stock Rapid-MLX:** auto-falls back to `POST /v1/cache/clear`.
 
 ---
 
-## membar — memory pressure + per-app breakdown
+## 📊 membar — see what Activity Monitor can't
 
-Menu bar memory monitor: real pressure percentage (from `kern.memorystatus_level`, same source as the `memory_pressure` command) + swap + per-business-logic RSS aggregation + GPU inference memory from Rapid-MLX `/metrics`.
-
-### Menu bar
+macOS memory reporting hides the interesting part: Metal VRAM (weights + KV cache) is **wired memory that never shows up in any app's RSS**, and the pressure level alone doesn't tell you *what* is eating RAM. membar reads the kernel directly and groups by business logic:
 
 ```
 内存：🟢压力 32% swap0.0G
 ```
 
-Dropdown shows: per-app memory (grouped by business logic — e.g. `Hermes Gateway`, `Rapid-MLX`, `微信`, `colima容器`, system), GPU inference memory, swap details, unknown processes with parent hints.
+- **Real pressure %** — from `kern.memorystatus_level`, the same source as `memory_pressure` (not the coarse warn/critical bitmask)
+- **Per-business-logic RSS** — `Hermes Gateway`, `Rapid-MLX`, `微信`, `colima容器`, system… parent-process aware, unknown processes get parent hints
+- **GPU inference memory** — `rapid_mlx_metal_active_memory_bytes` from Rapid-MLX `/metrics`, shown as a separate `GPU推理` line (never double-counted with RSS)
+- **Swap at a glance** — hidden from the title bar when < 0.5G, full detail in the menu
 
 ### Install
 
 ```bash
 cd rapidmlx-menubar/membar
-bash install.sh
+bash install.sh      # runtime → ~/venv/membar-ctl/, isolated from the repo
 ```
 
-Runtime files go to `~/venv/membar-ctl/` (isolated from the dev repo). Config at `~/venv/membar-ctl/membar-config.plist`:
+Config: `~/venv/membar-ctl/membar-config.plist`
 
 ```xml
 <key>MetricsURL</key>  <string>http://127.0.0.1:8080/metrics</string>  <!-- GPU metrics source -->
@@ -99,9 +106,13 @@ Runtime files go to `~/venv/membar-ctl/` (isolated from the dev repo). Config at
 
 ## Requirements
 
-- macOS with Apple Silicon (Metal GPU metrics)
-- `swiftc` (Xcode Command Line Tools) — no Xcode project needed
-- Rapid-MLX server running on `127.0.0.1:8080` (configurable)
+- macOS on Apple Silicon (Metal GPU metrics)
+- Xcode Command Line Tools (`swiftc`) — no Xcode project, no build system
+- Rapid-MLX serving on `127.0.0.1:8080` (port configurable)
+
+## Screenshots
+
+_Coming soon — add your menu bar captures to `docs/screenshots/`._
 
 ## License
 
