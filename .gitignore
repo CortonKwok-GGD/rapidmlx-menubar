@@ -1,4 +1,4 @@
 *.log
-rapidmlx-ctl
-membar
 .DS_Store
+rapidmlx-ctl/rapidmlx-ctl
+membar/membar

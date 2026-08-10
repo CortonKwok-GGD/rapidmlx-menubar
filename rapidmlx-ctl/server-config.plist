@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- rapid-mlx server 启动参数 (bar spawn 时读取, 不再硬编码) -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>__HOME__/venv/rapidmlx/bin/rapid-mlx</string>
+        <string>serve</string>
+        <string>__HOME__/.cache/mlx/models/mlx-community/Qwen3.5-4B-mxfp4</string>
+        <string>--host</string>
+        <string>0.0.0.0</string>
+        <string>--port</string>
+        <string>8080</string>
+        <string>--cache-memory-mb</string>
+        <string>1200</string>
+        <string>--served-model-name</string>
+        <string>Qwen3.5-4B-mxfp4</string>
+        <string>--max-tokens</string>
+        <string>9000</string>
+        <string>--max-num-seqs</string>
+        <string>2</string>
+        <string>--gpu-memory-utilization</string>
+        <string>0.82</string>
+        <string>--enable-auto-tool-choice</string>
+        <string>--tool-call-parser</string>
+        <string>hermes</string>
+        <string>--kv-cache-dtype</string>
+        <string>int4</string>
+        <string>--use-paged-cache</string>
+        <string>--prefill-step-size</string>
+        <string>2048</string>
+        <string>--gc-control</string>
+        <string>--no-mllm</string>
+        <string>--enable-prefix-cache</string>
+        <string>--prefix-cache-size</string>
+        <string>256</string>
+        <string>--default-temperature</string>
+        <string>0.2</string>
+        <string>--default-min-p</string>
+        <string>0.05</string>
+        <string>--log-level</string>
+        <string>INFO</string>
+    </array>
+    <key>StandardOutPath</key>
+    <string>__HOME__/venv/rapidmlx/logs/rapidmlx-out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/venv/rapidmlx/logs/rapidmlx-err.log</string>
+</dict>
+</plist>

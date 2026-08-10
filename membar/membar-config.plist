@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- membar runtime 配置: ~/venv/membar-ctl/membar-config.plist -->
+    <!-- GPU 推理/权重指标源 (rapid-mlx /metrics) -->
+    <key>MetricsURL</key>
+    <string>http://127.0.0.1:8080/metrics</string>
+    <!-- 采样间隔(秒) -->
+    <key>Interval</key>
+    <integer>3</integer>
+</dict>
+</plist>
