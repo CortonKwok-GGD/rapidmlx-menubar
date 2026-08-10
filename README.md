@@ -112,7 +112,17 @@ Config: `~/venv/membar-ctl/membar-config.plist`
 
 ## Screenshots
 
-_Coming soon — add your menu bar captures to `docs/screenshots/`._
+Menu bar (both tools):
+
+![Menu bar](docs/screenshots/menubar-toolbar.png)
+
+rapidmlx-ctl dropdown (server status, watchdog toggle, force actions):
+
+![rapidmlx-ctl menu](docs/screenshots/rapidmlx-ctl-menu.png)
+
+membar dropdown (pressure, per-business RSS, GPU inference, swap):
+
+![membar menu](docs/screenshots/membar-menu.png)
 
 ## License
 
