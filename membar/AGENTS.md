@@ -15,7 +15,7 @@ membar/
 ├── membar                  # swiftc 编译产物（不提交二进制？见 Git 纪律）
 ├── membar.log              # launchd 输出日志（membar 自身不写日志）
 ├── AGENTS.md / FEATURES.md / WBS.md / README.md
-└── bg_legend.sh 参考        # 旧版 bash 图例（旧版 bash 图例，非本项目）
+└── bg_legend.sh 参考(已归档) # 旧版 bash 图例 → tmp/archived-20260811/
 ```
 
 ## 编译与运行
